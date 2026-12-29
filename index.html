@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SiteLink — Ethiopia’s Direct Bitumen(ሬንጅ) Market</title>
+    <style>
+        /* ==================== 1. DESIGN TOKENS & RESET ==================== */
+        :root {
+            --obsidian: #111315;
+            --charcoal: #1A1D21;
+            --slate-border-dark: #2A2E35;
+            --amber: #F59E0B;
+            --amber-hover: #D97706;
+            --amber-soft: #FEF3C7;
+            --amber-text-dark: #92400E;
+            --surface: #F8FAFC;
+            --white: #FFFFFF;
+            --ink: #0F172A;
+            --muted: #475569;
+            --border: #E2E8F0;
+            --emerald: #059669;
+            --emerald-bg: #ECFDF5;
+            --emerald-border: #A7F3D0;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Ethiopic", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: clip;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--surface);
+            color: var(--ink);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+            min-height: 100svh;
+            min-height: 100dvh;
+        }
+
+        a,
+        button,
+        [role="button"] {
+            touch-action: manipulation;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: max(16px, env(safe-area-inset-left));
+            padding-right: max(16px, env(safe-area-inset-right));
+        }
+
+        /* ==================== 2. STICKY NAVBAR (DARK) ==================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: #111315;
+            border-bottom: 1px solid var(--slate-border-dark);
+            padding-top: env(safe-area-inset-top);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 64px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            font-size: clamp(1.15rem, 3.5vw, 1.35rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--white);
+            white-space: nowrap;
+        }
+
+        .brand-text span {
+            color: var(--amber);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-link {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #CBD5E1;
+            transition: color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--amber);
+        }
+
+        .lang-toggle {
+            background-color: var(--charcoal);
+            color: var(--white);
+            border: 1px solid var(--slate-border-dark);
+            min-height: 44px;
+            padding: 0 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        /* ==================== 3. HERO SECTION (DARK + ROAD SVG) ==================== */
+        .hero {
+            position: relative;
+            background-color: #111315;
+            color: #FFFFFF;
+            min-height: min(76svh, 640px);
+            display: flex;
+            align-items: center;
+            padding: clamp(56px, 9vw, 96px) 0;
+            border-bottom: 1px solid var(--slate-border-dark);
+            overflow: hidden;
+        }
+
+        /* Background road layer strictly at z-index: 0 */
+        .hero-road-graphic {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .hero-road-graphic svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* Soft vignette overlay strictly at z-index: 1 */
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 65% at 50% 42%, rgba(17, 19, 21, 0.76) 0%, rgba(17, 19, 21, 0.35) 70%, rgba(17, 19, 21, 0.82) 100%),
+                linear-gradient(to bottom, rgba(17, 19, 21, 0.72) 0%, rgba(17, 19, 21, 0.25) 50%, rgba(17, 19, 21, 0.94) 100%);
+        }
+
+        /* Hero content strictly above road and vignette at z-index: 2 */
+        .hero-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 820px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            background-color: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.42);
+            color: var(--amber);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--amber);
+        }
+
+        .hero-title {
+            font-size: clamp(2.1rem, 5vw, 3.6rem);
+            font-weight: 900;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2.1vw, 1.2rem);
+            color: #E2E8F0;
+            max-width: 650px;
+            margin: 0 auto 36px;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 800;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--amber);
+            color: #111315;
+        }
+
+        .btn-primary:hover {
+            background-color: #FBBF24;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: rgba(26, 29, 33, 0.85);
+            color: #FFFFFF;
+            border-color: #475569;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+            transform: translateY(-1px);
+        }
+
+        /* ==================== 4. SECTION SHARED STYLES ==================== */
+        .section {
+            padding: 72px 0;
+        }
+
+        .section-light {
+            background-color: var(--surface);
+        }
+
+        .section-white {
+            background-color: var(--white);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--amber-hover);
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 10px;
+        }
+
+        .section-sub {
+            font-size: 0.98rem;
+            color: var(--muted);
+            max-width: 600px;
+        }
+
+        .center-head {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 44px;
+        }
+
+        .center-head .section-sub {
+            margin: 0 auto;
+        }
+
+        /* ==================== 5. WHY CONLINK SECTION ==================== */
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .why-card {
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .why-card:hover {
+            border-color: var(--amber);
+            box-shadow: var(--shadow-md);
+        }
+
+        .why-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--amber-text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 16px;
+        }
+
+        .why-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .why-desc {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        /* ==================== 5B. BITUMEN DRUM SHOWCASE ==================== */
+        .drum-showcase {
+            display: grid;
+            grid-template-columns: minmax(280px, 1.05fr) 1.25fr;
+            gap: 28px;
+            align-items: center;
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            margin-bottom: 36px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .drum-visual {
+            background: linear-gradient(155deg, #F5E6C8 0%, #EAD0A0 100%);
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius-md);
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: clamp(200px, 34vw, 260px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .drum-visual svg {
+            width: 100%;
+            height: 100%;
+            min-height: clamp(200px, 34vw, 260px);
+            display: block;
+            border-radius: 12px;
+        }
+
+        .drum-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .drum-eyebrow {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--amber-hover);
+            margin-bottom: 8px;
+        }
+
+        .drum-title {
+            font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .drum-copy {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+
+        .drum-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .drum-chip {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink);
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        /* ==================== 6. LIVE MARKET BOARD ==================== */
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .filter-btn {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 700;
+            background-color: var(--white);
+            color: #334155;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #94A3B8;
+        }
+
+        .filter-btn.active {
+            background-color: var(--amber);
+            color: var(--obsidian);
+            border-color: var(--amber);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .deal-card {
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .deal-card:hover {
+            border-color: var(--amber);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .listing-id {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--ink);
+            background-color: #F1F5F9;
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .type-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .badge-supply {
+            background-color: var(--emerald-bg);
+            color: var(--emerald);
+            border-color: var(--emerald-border);
+        }
+
+        .badge-rfq {
+            background-color: var(--amber-soft);
+            color: var(--amber-text-dark);
+            border-color: #FCD34D;
+        }
+
+        .verified-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .verified-check {
+            color: var(--emerald);
+            font-weight: 900;
+        }
+
+        .card-main {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .grade-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--ink);
+        }
+
+        .tonnage-text {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--amber-hover);
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .card-cta {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background-color: var(--obsidian);
+            color: var(--white);
+            border: 1px solid var(--obsidian);
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .card-cta:hover {
+            background-color: var(--amber);
+            color: var(--obsidian);
+            border-color: var(--amber);
+        }
+
+        /* ==================== 7. 3-STEP TRUST FLOW ==================== */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .step-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px 26px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.15s ease;
+        }
+
+        .step-card:hover {
+            border-color: var(--amber);
+        }
+
+        .step-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background-color: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--amber-text-dark);
+            font-size: 1.1rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 10px;
+        }
+
+        .step-desc {
+            font-size: 0.92rem;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        /* ==================== 8. INTAKE FORM (FULL-HEIGHT FILLOUT) ==================== */
+        .intake-wrap {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .intake-card {
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            padding: clamp(12px, 3vw, 20px);
+            overflow: hidden;
+        }
+
+        .intake-embed {
+            width: 100%;
+            min-height: 520px;
+            max-width: 100%;
+        }
+
+        .ref-banner {
+            display: none;
+            margin: 0 0 16px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background-color: var(--amber-soft);
+            border: 1px solid #FCD34D;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .ref-banner.visible {
+            display: flex;
+        }
+
+        .ref-code {
+            font-family: var(--font-mono);
+            color: var(--amber-text-dark);
+            font-weight: 900;
+            margin-left: 6px;
+        }
+
+        .ref-close {
+            background: transparent;
+            border: none;
+            min-width: 44px;
+            min-height: 44px;
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ref-close:hover {
+            color: var(--ink);
+        }
+
+        /* ==================== 9. FOOTER (SOLID DARK) ==================== */
+        .footer {
+            position: relative;
+            z-index: 10;
+            background-color: #111315;
+            color: #E2E8F0;
+            border-top: 1px solid var(--slate-border-dark);
+            padding-top: 52px;
+            padding-bottom: max(36px, calc(24px + env(safe-area-inset-bottom)));
+        }
+
+        .footer-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--slate-border-dark);
+        }
+
+        .footer-tagline {
+            font-size: 0.82rem;
+            color: #94A3B8;
+            margin-top: 4px;
+        }
+
+        .footer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+        }
+
+        .footer-nav a {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #E2E8F0;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            transition: color 0.15s ease;
+        }
+
+        .footer-nav a:hover {
+            color: var(--amber);
+        }
+
+        .footer-contacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            background-color: #1A1D21;
+            border: 1px solid #2A2E35;
+            color: #FFFFFF;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .contact-pill:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .footer-bottom {
+            padding-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.82rem;
+            color: #94A3B8;
+        }
+
+        /* ==================== 10. RESPONSIVE BREAKPOINTS ==================== */
+        @media (max-width: 1024px) {
+            .why-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .drum-showcase {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+            .board-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-link {
+                display: none;
+            }
+            .hero {
+                min-height: auto;
+                padding: 52px 0 60px;
+            }
+            .section {
+                padding: 48px 0;
+            }
+            .hero-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            .btn {
+                width: 100%;
+            }
+            .board-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .filter-bar {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 4px;
+            }
+            .filter-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .filter-btn {
+                scroll-snap-align: start;
+                flex-shrink: 0;
+            }
+            .footer-contacts {
+                flex-direction: column;
+            }
+            .contact-pill {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .intake-embed {
+                min-height: 560px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 1. STICKY NAVBAR ==================== -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="brand">
+                <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SiteLink Logo">
+                    <rect width="48" height="48" rx="10" fill="#1A1D21" stroke="#F59E0B" stroke-width="2.5"/>
+                    <!-- S Monogram -->
+                    <path d="M22.5 16H16C13.7909 16 12 17.7909 12 20C12 22.2091 13.7909 24 16 24H18.5C20.7091 24 22.5 25.7909 22.5 28C22.5 30.2091 20.7091 32 18.5 32H12" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- L Monogram -->
+                    <path d="M28.5 16V29.5C28.5 30.8807 29.6193 32 31 32H37" stroke="#F59E0B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="brand-text">Site<span>Link</span></div>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#why-sitelink" class="nav-link" data-i18n="navWhy">Why SiteLink</a>
+                <a href="#market-board" class="nav-link" data-i18n="navBoard">Market Board</a>
+                <a href="#how-it-works" class="nav-link" data-i18n="navHow">How It Works</a>
+                <a href="#intake" class="nav-link" data-i18n="navIntake">Submit Stock / RFQ</a>
+                <button type="button" id="langBtn" class="lang-toggle" onclick="toggleLanguage()">አማርኛ</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION (FIXED Z-INDEX & TEXT) ==================== -->
+    <section class="hero">
+        <!-- Background Asphalt Highway SVG (z-index: 0) -->
+        <div class="hero-road-graphic" aria-hidden="true">
+            <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="asphaltGrad" x1="720" y1="150" x2="720" y2="520" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#111315" stop-opacity="0.25" />
+                        <stop offset="35%" stop-color="#1A1D21" stop-opacity="0.88" />
+                        <stop offset="100%" stop-color="#22262D" stop-opacity="0.96" />
+                    </linearGradient>
+                    <radialGradient id="horizonGlow" cx="50%" cy="30%" r="48%">
+                        <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.20" />
+                        <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.06" />
+                        <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="amberLane" x1="720" y1="168" x2="720" y2="520" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#F59E0B" stop-opacity="0" />
+                        <stop offset="28%" stop-color="#F59E0B" stop-opacity="0.55" />
+                        <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.95" />
+                    </linearGradient>
+                    <linearGradient id="shoulderGrad" x1="720" y1="165" x2="720" y2="520" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#94A3B8" stop-opacity="0" />
+                        <stop offset="35%" stop-color="#94A3B8" stop-opacity="0.35" />
+                        <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.65" />
+                    </linearGradient>
+                </defs>
+
+                <rect width="1440" height="520" fill="url(#horizonGlow)" />
+
+                <!-- Geometric terrain contour lines -->
+                <path d="M0 320 L380 260 L640 168 L800 168 L1060 260 L1440 320" stroke="#2A2E35" stroke-width="1" stroke-opacity="0.7" />
+                <path d="M0 390 L310 315 L632 168" stroke="#2A2E35" stroke-width="1" stroke-opacity="0.55" />
+                <path d="M1440 390 L1130 315 L808 168" stroke="#2A2E35" stroke-width="1" stroke-opacity="0.55" />
+                <path d="M0 168 H1440" stroke="#2A2E35" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="6 10" />
+
+                <!-- Perspective asphalt highway deck -->
+                <polygon points="694,168 746,168 1290,520 150,520" fill="url(#asphaltGrad)" />
+
+                <!-- Crisp shoulder lines -->
+                <line x1="696" y1="168" x2="176" y2="520" stroke="url(#shoulderGrad)" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="744" y1="168" x2="1264" y2="520" stroke="url(#shoulderGrad)" stroke-width="2.5" stroke-linecap="round" />
+
+                <!-- Glowing amber dashed center lane markings -->
+                <line x1="720" y1="184" x2="720" y2="196" stroke="url(#amberLane)" stroke-width="2" stroke-linecap="round" />
+                <line x1="720" y1="212" x2="720" y2="232" stroke="url(#amberLane)" stroke-width="3" stroke-linecap="round" />
+                <line x1="720" y1="256" x2="720" y2="288" stroke="url(#amberLane)" stroke-width="4" stroke-linecap="round" />
+                <line x1="720" y1="322" x2="720" y2="372" stroke="url(#amberLane)" stroke-width="5.5" stroke-linecap="round" />
+                <line x1="720" y1="416" x2="720" y2="492" stroke="url(#amberLane)" stroke-width="7.5" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <!-- Soft readability vignette (z-index: 1) -->
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <!-- Foreground Hero Content (z-index: 2) -->
+        <div class="container hero-inner">
+            <div class="hero-badge">
+                <span class="hero-dot"></span>
+                <span data-i18n="heroBadge">Verified B2B Bitumen Desk • Ethiopia</span>
+            </div>
+
+            <h1 class="hero-title" data-i18n="heroTitle">Ethiopia’s Direct Bitumen(ሬንጅ) Market</h1>
+
+            <p class="hero-sub" data-i18n="heroSub">
+                No broker chains. Verified importers, vetted RC-1/GC-1 contractors, and direct execution for 60/70 and 80/100 bitumen across Ethiopia.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#intake" class="btn btn-primary" data-i18n="ctaPrimary">Submit Requirement / Stock</a>
+                <a href="#market-board" class="btn btn-secondary" data-i18n="ctaSecondary">View Live Market Board</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. WHY SITELINK SECTION ==================== -->
+    <section id="why-sitelink" class="section section-white">
+        <div class="container">
+            <div class="center-head">
+                <div class="eyebrow" data-i18n="whyEyebrow">The SiteLink Advantage</div>
+                <h2 class="section-title" data-i18n="whyHeading">Why SiteLink?</h2>
+                <p class="section-sub" data-i18n="whySub">
+                    Built specifically for how Ethiopia’s bitumen market operates—cutting noise, delays, and unverified leads.
+                </p>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-icon">⚡</div>
+                    <h3 class="why-title" data-i18n="why1Title">Direct Verified Connections</h3>
+                    <p class="why-desc" data-i18n="why1Desc">
+                        Trade licenses, COAs, and real tonnage checked before connecting importers and road contractors.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-icon">✓</div>
+                    <h3 class="why-title" data-i18n="why2Title">Zero Broker Chains</h3>
+                    <p class="why-desc" data-i18n="why2Desc">
+                        Direct desk execution without multi-broker markups, delays, or unverified middlemen.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-icon">🛢️</div>
+                    <h3 class="why-title" data-i18n="why3Title">Standardized Steel Drum Specs</h3>
+                    <p class="why-desc" data-i18n="why3Desc">
+                        Clear 60/70 and 80/100 penetration grades packaged exclusively in Steel Drums (በርሜል).
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-icon">📋</div>
+                    <h3 class="why-title" data-i18n="why4Title">Fast Deal Coordination</h3>
+                    <p class="why-desc" data-i18n="why4Desc">
+                        Anonymized listings protect pricing and identity while moving serious buyers and sellers fast.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. LIVE MARKET BOARD ==================== -->
+    <section id="market-board" class="section section-light">
+        <div class="container">
+            <!-- Non-Hero Bitumen Drum Showcase -->
+            <div class="drum-showcase">
+                <div class="drum-visual">
+                    <svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tilted black metallic steel drum pouring glossy molten bitumen">
+                        <defs>
+                            <!-- Warm cream/sand studio backdrop -->
+                            <linearGradient id="bgSand" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#F5E6C8"/>
+                                <stop offset="55%" stop-color="#EFE0BC"/>
+                                <stop offset="100%" stop-color="#EAD0A0"/>
+                            </linearGradient>
+                            <radialGradient id="floorGlow" cx="52%" cy="68%" r="46%">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+                                <stop offset="100%" stop-color="#C8A972" stop-opacity="0"/>
+                            </radialGradient>
+                            <!-- Metallic steel drum body gradient -->
+                            <linearGradient id="drumBody" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#3F454D"/>
+                                <stop offset="18%" stop-color="#1E2228"/>
+                                <stop offset="46%" stop-color="#0D0F12"/>
+                                <stop offset="78%" stop-color="#1C2026"/>
+                                <stop offset="100%" stop-color="#0A0B0E"/>
+                            </linearGradient>
+                            <!-- Specular highlight across curved steel ribs -->
+                            <linearGradient id="steelSheen" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+                                <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                            </linearGradient>
+                            <!-- Inner dark drum cavity -->
+                            <radialGradient id="drumInside" cx="42%" cy="48%" r="60%">
+                                <stop offset="0%" stop-color="#050607"/>
+                                <stop offset="82%" stop-color="#0E1014"/>
+                                <stop offset="100%" stop-color="#22262C"/>
+                            </radialGradient>
+                            <!-- Glossy molten bitumen pool -->
+                            <linearGradient id="bitumenPool" x1="0.1" y1="0" x2="0.9" y2="1">
+                                <stop offset="0%" stop-color="#17191D"/>
+                                <stop offset="48%" stop-color="#060708"/>
+                                <stop offset="100%" stop-color="#121417"/>
+                            </linearGradient>
+                            <linearGradient id="glossWave" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+                                <stop offset="45%" stop-color="#CBD5E1" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+                            </linearGradient>
+                            <!-- Soft cast shadows -->
+                            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+                                <feGaussianBlur stdDeviation="8"/>
+                            </filter>
+                        </defs>
+
+                        <!-- Studio Background -->
+                        <rect width="640" height="420" fill="url(#bgSand)"/>
+                        <ellipse cx="340" cy="295" rx="280" ry="110" fill="url(#floorGlow)"/>
+
+                        <!-- Soft Ground Shadows -->
+                        <ellipse cx="242" cy="282" rx="145" ry="42" fill="#8C7148" fill-opacity="0.28" filter="url(#softShadow)"/>
+                        <ellipse cx="395" cy="322" rx="170" ry="48" fill="#6E5632" fill-opacity="0.26" filter="url(#softShadow)"/>
+
+                        <!-- Tilted Black Metallic Steel Drum -->
+                        <g transform="translate(215, 165) rotate(22)">
+                            <!-- Back End Rim -->
+                            <ellipse cx="-118" cy="0" rx="26" ry="74" fill="#121417" stroke="#373D45" stroke-width="2.5"/>
+
+                            <!-- Cylindrical Steel Shell -->
+                            <path d="M-118,-74 L92,-74 A26,74 0 0,1 92,74 L-118,74 A26,74 0 0,1 -118,-74 Z" fill="url(#drumBody)"/>
+
+                            <!-- Top Specular Metallic Band -->
+                            <path d="M-114,-66 L88,-66 L88,-28 L-114,-28 Z" fill="url(#steelSheen)"/>
+
+                            <!-- Raised Rolling Hoops / Ribs -->
+                            <ellipse cx="-44" cy="0" rx="24" ry="76" fill="none" stroke="#3E444D" stroke-width="6"/>
+                            <ellipse cx="-44" cy="0" rx="24" ry="76" fill="none" stroke="#0B0C0E" stroke-width="2" transform="translate(3,0)"/>
+
+                            <ellipse cx="26" cy="0" rx="24" ry="76" fill="none" stroke="#3E444D" stroke-width="6"/>
+                            <ellipse cx="26" cy="0" rx="24" ry="76" fill="none" stroke="#0B0C0E" stroke-width="2" transform="translate(3,0)"/>
+
+                            <!-- Subtle Steel Scuff Highlights -->
+                            <path d="M-92,-52 Q-70,-56 -52,-49" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                            <path d="M-24,-55 Q0,-59 18,-50" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                            <path d="M44,-50 Q62,-53 76,-46" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+                            <!-- Open Front Chime / Rim -->
+                            <ellipse cx="92" cy="0" rx="29" ry="76" fill="#2A2F36" stroke="#4B525C" stroke-width="2.2"/>
+                            <ellipse cx="94" cy="0" rx="25" ry="70" fill="url(#drumInside)"/>
+                            <!-- Rim Specular Lip -->
+                            <path d="M77,-65 A28,74 0 0,1 108,-56" fill="none" stroke="#E2E8F0" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Pouring Molten Bitumen Stream & Glossy Puddle -->
+                        <path d="M254,235
+                                 C252,258 232,272 214,292
+                                 C196,312 204,338 236,352
+                                 C288,376 382,380 452,366
+                                 C516,353 552,326 544,294
+                                 C536,262 492,248 446,238
+                                 C410,230 392,212 374,202
+                                 C352,190 330,210 302,218
+                                 C280,224 264,228 254,235 Z"
+                              fill="url(#bitumenPool)"/>
+
+                        <!-- Glossy Liquid Contour Reflections -->
+                        <path d="M294,284
+                                 C316,268 338,256 352,252
+                                 C368,262 394,274 414,284
+                                 C392,302 356,316 320,318
+                                 C292,320 278,302 294,284 Z"
+                              fill="url(#glossWave)"/>
+
+                        <path d="M366,220 C376,228 386,240 404,244 C394,250 378,248 366,238 Z" fill="#FFFFFF" fill-opacity="0.46"/>
+                        <path d="M432,274 C462,278 498,286 516,304 C490,300 462,294 438,288 Z" fill="#FFFFFF" fill-opacity="0.34"/>
+                        <path d="M236,336 C282,356 356,364 428,358 C372,370 288,368 232,344 Z" fill="#FFFFFF" fill-opacity="0.22"/>
+                        <path d="M262,242 C258,258 250,272 246,286" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="drum-eyebrow" data-i18n="drumEyebrow">Direct Bitumen Desk</div>
+                    <h3 class="drum-title" data-i18n="drumTitle">Connecting Verified Bitumen (ሬንጅ) With Road Builders</h3>
+                    <p class="drum-copy" data-i18n="drumCopy">
+                        SiteLink bridges vetted importers and active contractors across steel drum allocations—covering penetration grades 60/70 and 80/100 without multi-broker markups.
+                    </p>
+                    <div class="drum-specs">
+                        <span class="drum-chip" data-i18n="drumChip1">Grades 60/70 &amp; 80/100</span>
+                        <span class="drum-chip" data-i18n="drumChip2">Steel Drums (በርሜል)</span>
+                        <span class="drum-chip" data-i18n="drumChip3">COA &amp; License Checked</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="board-header">
+                <div>
+                    <div class="eyebrow" data-i18n="boardEyebrow">Manual Verification Gate</div>
+                    <h2 class="section-title" data-i18n="boardTitle">Live Market Board</h2>
+                    <p class="section-sub" data-i18n="boardSub">
+                        Anonymized verified supply and active contractor RFQs. Company identities remain protected until agreement execution.
+                    </p>
+                </div>
+
+                <div class="filter-bar" id="filterBar">
+                    <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="filterAll">All</button>
+                    <button type="button" class="filter-btn" data-filter="Available" onclick="setFilter('Available')" data-i18n="filterAvailable">Available</button>
+                    <button type="button" class="filter-btn" data-filter="RFQ" onclick="setFilter('RFQ')" data-i18n="filterRFQ">Wanted / RFQ</button>
+                    <button type="button" class="filter-btn" data-filter="60/70" onclick="setFilter('60/70')">60/70</button>
+                    <button type="button" class="filter-btn" data-filter="80/100" onclick="setFilter('80/100')">80/100</button>
+                </div>
+            </div>
+
+            <div class="board-grid" id="boardGrid">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. 3-STEP TRUST FLOW ==================== -->
+    <section id="how-it-works" class="section section-white">
+        <div class="container">
+            <div class="center-head">
+                <div class="eyebrow" data-i18n="howEyebrow">Built for High-Ticket Execution</div>
+                <h2 class="section-title" data-i18n="howTitle">How SiteLink Works</h2>
+                <p class="section-sub" data-i18n="howSub">
+                    Every listing passes a strict verification check before buyer and seller ever speak.
+                </p>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">01</div>
+                    <h3 class="step-title" data-i18n="step1Title">Submit</h3>
+                    <p class="step-desc" data-i18n="step1Desc">
+                        Share your bitumen grade, tonnage, packaging (steel drums), and delivery details in under 60 seconds via our private intake desk.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-num">02</div>
+                    <h3 class="step-title" data-i18n="step2Title">Verify</h3>
+                    <p class="step-desc" data-i18n="step2Desc">
+                        Trade/Import Licenses, Certificate of Analysis (COA), active road projects, and buyer readiness are checked upfront before any listing goes live.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-num">03</div>
+                    <h3 class="step-title" data-i18n="step3Title">Connect</h3>
+                    <p class="step-desc" data-i18n="step3Desc">
+                        Direct introduction under a 1-page Non-Circumvention &amp; Commission Agreement aligned with Ethiopia’s Commercial Code (Proclamation No. 1243/2021).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. INTAKE FORM (FULL-HEIGHT FILLOUT EMBED) ==================== -->
+    <section id="intake" class="section section-light">
+        <div class="container intake-wrap">
+            <div class="center-head" style="margin-bottom: 28px;">
+                <div class="eyebrow" data-i18n="intakeEyebrow">60-Second Onboarding</div>
+                <h2 class="section-title" data-i18n="intakeTitle">Submit RFQ or Verified Stock</h2>
+                <p class="section-sub" data-i18n="intakeSub">
+                    Nothing publishes automatically. All submissions enter a private verification queue first.
+                </p>
+            </div>
+
+            <div class="intake-card">
+                <!-- Listing Reference Banner (Shown when clicking a card on the Market Board) -->
+                <div id="refBanner" class="ref-banner">
+                    <div>
+                        <span data-i18n="refLabel">Referencing Listing ID:</span><span id="refIdText" class="ref-code"></span>
+                    </div>
+                    <button type="button" class="ref-close" onclick="clearRef()" title="Clear reference">✕</button>
+                </div>
+
+                <!-- Original Full-Height Fillout Embed -->
+                <div class="intake-embed" data-fillout-id="atyuTXzBZnus" data-fillout-embed-type="standard" data-fillout-inherit-parameters data-fillout-dynamic-resize></div><script src="https://server.fillout.com/embed/v1/"></script>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. FOOTER (SOLID DARK, HIGH CONTRAST) ==================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div>
+                    <div class="brand">
+                        <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SiteLink Logo">
+                            <rect width="48" height="48" rx="10" fill="#1A1D21" stroke="#F59E0B" stroke-width="2.5"/>
+                            <path d="M22.5 16H16C13.7909 16 12 17.7909 12 20C12 22.2091 13.7909 24 16 24H18.5C20.7091 24 22.5 25.7909 22.5 28C22.5 30.2091 20.7091 32 18.5 32H12" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M28.5 16V29.5C28.5 30.8807 29.6193 32 31 32H37" stroke="#F59E0B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="brand-text">Site<span>Link</span></div>
+                    </div>
+                    <div class="footer-tagline" data-i18n="footerTagline">
+                        Addis Ababa • Modjo • Djibouti Corridor
+                    </div>
+                </div>
+
+                <div class="footer-nav">
+                    <a href="#why-sitelink" data-i18n="navWhy">Why SiteLink</a>
+                    <a href="#market-board" data-i18n="navBoard">Market Board</a>
+                    <a href="#how-it-works" data-i18n="navHow">How It Works</a>
+                    <a href="#intake" data-i18n="navIntake">Submit Stock / RFQ</a>
+                </div>
+
+                <div class="footer-contacts">
+                    <a href="tel:+251964018300" class="contact-pill">📞 +251964018300</a>
+                    <a href="https://t.me/SiteLinkET" target="_blank" rel="noopener noreferrer" class="contact-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink: 0;">
+                            <path d="M22.2647 2.42778C21.98 2.19091 21.6364 2.03567 21.2704 1.97858C20.9045 1.92149 20.5299 1.96469 20.1866 2.10358L2.26566 9.33858C1.88255 9.49326 1.55532 9.75948 1.32666 10.1025C1.09801 10.4456 0.978487 10.8496 0.983663 11.2618C0.988839 11.674 1.11848 12.0748 1.35566 12.4119C1.59284 12.749 1.92655 13.0069 2.31333 13.1519L6.42566 14.6946L17.2747 7.15258C17.4337 7.04191 17.6305 7.00127 17.8219 7.03956C18.0133 7.07785 18.1836 7.19194 18.2955 7.35684C18.4073 7.52175 18.4517 7.72397 18.4189 7.92045C18.386 8.11693 18.2787 8.29164 18.12 8.40625L9.50166 16.0586L9.22266 20.2546C9.20545 20.5142 9.28695 20.7709 9.45156 20.9728C9.61617 21.1748 9.85156 21.3069 10.1102 21.3426C10.3688 21.3782 10.6311 21.3148 10.8442 21.1651L13.7147 19.1496L17.8687 21.9196C18.2102 22.1474 18.6134 22.2636 19.0235 22.2525C19.4337 22.2414 19.8301 22.1036 20.159 21.8577C20.4879 21.6119 20.7335 21.2699 20.8627 20.8782L23.1647 3.89658C23.2248 3.53264 23.1753 3.1594 23.022 2.82353C22.8687 2.48766 22.6184 2.20396 22.2647 2.42778Z" fill="#0099E5"/>
+                        </svg>
+                        <span>Telegram Desk</span>
+                    </a>
+                    <a href="mailto:SiteLinkET@gmail.com" class="contact-pill">✉️ SiteLinkET@gmail.com</a>
+                    <span class="contact-pill" data-i18n="footerLocation">📍 Ethiopia, Addis Ababa, Piazza</span>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div data-i18n="footerLegal">
+                    Commercial brokerage conducted under 1-page Non-Circumvention &amp; Commission Agreements aligned with Proclamation No. 1243/2021.
+                </div>
+                <div data-i18n="footerCopy">© 2026 SiteLink · Ethiopia's Direct Bitumen Market</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 8. JAVASCRIPT (I18N + MARKET BOARD) ==================== -->
+    <script>
+        let currentLang = 'en';
+        let activeFilter = 'all';
+
+        const translations = {
+            en: {
+                navWhy: 'Why SiteLink',
+                navBoard: 'Market Board',
+                navHow: 'How It Works',
+                navIntake: 'Submit Stock / RFQ',
+                heroBadge: 'Verified B2B Bitumen Desk • Ethiopia',
+                heroTitle: 'Ethiopia’s Direct Bitumen(ሬንጅ) Market',
+                heroSub: 'No broker chains. Verified importers, vetted RC-1/GC-1 contractors, and direct execution for 60/70 and 80/100 bitumen across Ethiopia.',
+                ctaPrimary: 'Submit Requirement / Stock',
+                ctaSecondary: 'View Live Market Board',
+                whyEyebrow: 'The SiteLink Advantage',
+                whyHeading: 'Why SiteLink?',
+                whySub: 'Built specifically for how Ethiopia’s bitumen market operates—cutting noise, delays, and unverified leads.',
+                why1Title: 'Direct Verified Connections',
+                why1Desc: 'Trade licenses, COAs, and real tonnage checked before connecting importers and road contractors.',
+                why2Title: 'Zero Broker Chains',
+                why2Desc: 'Direct desk execution without multi-broker markups, delays, or unverified middlemen.',
+                why3Title: 'Standardized Steel Drum Specs',
+                why3Desc: 'Clear 60/70 and 80/100 penetration grades packaged exclusively in Steel Drums (በርሜል).',
+                why4Title: 'Fast Deal Coordination',
+                why4Desc: 'Anonymized listings protect pricing and identity while moving serious buyers and sellers fast.',
+                drumEyebrow: 'Direct Bitumen Desk',
+                drumTitle: 'Connecting Verified Bitumen (ሬንጅ) With Road Builders',
+                drumCopy: 'SiteLink bridges vetted importers and active contractors across steel drum allocations—covering penetration grades 60/70 and 80/100 without multi-broker markups.',
+                drumChip1: 'Grades 60/70 & 80/100',
+                drumChip2: 'Steel Drums (በርሜል)',
+                drumChip3: 'COA & License Checked',
+                boardEyebrow: 'Manual Verification Gate',
+                boardTitle: 'Live Market Board',
+                boardSub: 'Anonymized available stock and active contractor RFQs. Company identities remain protected until agreement execution.',
+                filterAll: 'All',
+                filterAvailable: 'Available',
+                filterRFQ: 'Wanted / RFQ',
+                howEyebrow: 'Built for High-Ticket Execution',
+                howTitle: 'How SiteLink Works',
+                howSub: 'Every listing passes a strict verification check before buyer and seller ever speak.',
+                step1Title: 'Submit',
+                step1Desc: 'Share your bitumen grade, tonnage, packaging (steel drums), and delivery details in under 60 seconds via our private intake desk.',
+                step2Title: 'Verify',
+                step2Desc: 'Trade/Import Licenses, Certificate of Analysis (COA), active road projects, and buyer readiness are checked upfront before any listing goes live.',
+                step3Title: 'Connect',
+                step3Desc: 'Direct introduction under a 1-page Non-Circumvention & Commission Agreement aligned with Ethiopia’s Commercial Code (Proclamation No. 1243/2021).',
+                intakeEyebrow: '60-Second Onboarding',
+                intakeTitle: 'Submit RFQ or Verified Stock',
+                intakeSub: 'Nothing publishes automatically. All submissions enter a private verification queue first.',
+                refLabel: 'Referencing Listing ID:',
+                footerTagline: 'Addis Ababa • Modjo • Djibouti Corridor',
+                footerLocation: '📍 Ethiopia, Addis Ababa, Piazza',
+                footerLegal: 'Commercial brokerage conducted under 1-page Non-Circumvention & Commission Agreements aligned with Proclamation No. 1243/2021.',
+                footerCopy: "© 2026 SiteLink · Ethiopia's Direct Bitumen Market"
+            },
+            am: {
+                navWhy: 'ለምን SiteLink',
+                navBoard: 'የገበያ ሰሌዳ',
+                navHow: 'እንዴት ይሰራል',
+                navIntake: 'ክምችት / ጥያቄ ያስገቡ',
+                heroBadge: 'የተረጋገጠ የB2B ቢቱመን ዴስክ • ኢትዮጵያ',
+                heroTitle: 'የኢትዮጵያ ቀጥተኛ የቢቱመን (ሬንጅ) ገበያ',
+                heroSub: 'ያለረጅም ደላላ ሰንሰለት። የተረጋገጡ አስመጪዎች እና RC-1/GC-1 ተቋራጮች ለ60/70 እና 80/100 ቢቱመን በቀጥታ ይገናኛሉ።',
+                ctaPrimary: 'ፍላጎት / ክምችት ያስገቡ',
+                ctaSecondary: 'ቀጥታ የገበያ ሰሌዳ ይመልከቱ',
+                whyEyebrow: 'የSiteLink ልዩነት',
+                whyHeading: 'ለምን SiteLink?',
+                whySub: 'ለኢትዮጵያ የቢቱመን ገበያ በተለየ መልኩ የተገነባ—መዘግየትን እና ያልተረጋገጡ መረጃዎችን የሚያስወግድ።',
+                why1Title: 'ቀጥተኛ የተረጋገጡ ግንኙነቶች',
+                why1Desc: 'አስመጪዎች እና የመንገድ ተቋራጮች ከመገናኘታቸው በፊት ፍቃድ፣ COA እና ትክክለኛ መጠን ይረጋገጣል።',
+                why2Title: 'ያለ ደላላ ሰንሰለት',
+                why2Desc: 'ያለተጨማሪ የደላላ ጭማሪ እና መዘግየት ቀጥተኛ ግብይት።',
+                why3Title: 'የተደራጀ የብረት በርሜል መስፈርት',
+                why3Desc: 'ግልጽ የሆኑ 60/70 እና 80/100 ደረጃዎች በብረት በርሜል (Steel Drums) ብቻ።',
+                why4Title: 'ፈጣን የግብይት ማስተባበር',
+                why4Desc: 'ማንነታቸው የተደበቀ ዝርዝሮች ዋጋዎን በሚስጥር እየጠበቁ ትክክለኛ ገዢ እና ሻጭን በፍጥነት ያገናኛሉ።',
+                drumEyebrow: 'ቀጥተኛ የቢቱመን ዴስክ',
+                drumTitle: 'የተረጋገጠ ቢቱመን (ሬንጅ) ከመንገድ ገንቢዎች ጋር ማገናኘት',
+                drumCopy: 'SiteLink የተረጋገጡ አስመጪዎችን እና ንቁ ተቋራጮችን በብረት በርሜል አቅርቦት ያገናኛል—የ60/70 እና 80/100 ደረጃዎችን ያለብዙ ደላላ ጭማሪ።',
+                drumChip1: 'ደረጃ 60/70 እና 80/100',
+                drumChip2: 'የብረት በርሜል',
+                drumChip3: 'COA እና ፍቃድ የተረጋገጠ',
+                boardEyebrow: 'በእጅ የተረጋገጠ መግቢያ',
+                boardTitle: 'ቀጥታ የገበያ ሰሌዳ',
+                boardSub: 'ማንነታቸው የተደበቀ የተረጋገጡ ክምችቶች እና የኮንትራክተሮች ጥያቄዎች። ስምምነት እስኪፈረም የኩባንያ ስም አይገለጽም።',
+                filterAll: 'ሁሉም',
+                filterAvailable: 'ያለ',
+                filterRFQ: 'የሚፈለግ / RFQ',
+                howEyebrow: 'ለትላልቅ ግብይቶች የተገነባ',
+                howTitle: 'SiteLink እንዴት ይሰራል',
+                howSub: 'ገዢ እና ሻጭ ከመገናኘታቸው በፊት እያንዳንዱ መረጃ በጥንቃቄ ይረጋገጣል።',
+                step1Title: 'ያስገቡ',
+                step1Desc: 'የቢቱመን ደረጃ፣ መጠን፣ ማሸጊያ (የብረት በርሜል) እና የርክክብ ዝርዝር ከ60 ሰከንድ ባነሰ ጊዜ ውስጥ ያስገቡ።',
+                step2Title: 'ማረጋገጥ',
+                step2Desc: 'የንግድ/ማስመጫ ፍቃድ፣ COA፣ ንቁ የመንገድ ፕሮጀክቶች እና የክፍያ ዝግጁነት አስቀድሞ ይረጋገጣል።',
+                step3Title: 'ማገናኘት',
+                step3Desc: 'በኢትዮጵያ የንግድ ህግ (አዋጅ 1243/2021) መሰረት ባለ 1-ገጽ የኮሚሽን እና ያለመተላለፍ ስምምነት ቀጥተኛ ትውውቅ ይደረጋል።',
+                intakeEyebrow: 'የ60 ሰከንድ ምዝገባ',
+                intakeTitle: 'የዋጋ ጥያቄ ወይም ክምችት ያስገቡ',
+                intakeSub: 'ምንም ነገር በራስ-ሰር አይወጣም። ሁሉም ጥያቄዎች በመጀመሪያ ይረጋገጣሉ።',
+                refLabel: 'የተመረጠ መለያ ቁጥር:',
+                footerTagline: 'አዲስ አበባ • ሞጆ • ጅቡቲ ኮሪደር',
+                footerLocation: '📍 ኢትዮጵያ፣ አዲስ አበባ፣ ፒያሳ',
+                footerLegal: 'የንግድ ድለላ ስራዎች በአዋጅ ቁጥር 1243/2021 መሰረት በ1-ገጽ ስምምነት ይከናወናሉ።',
+                footerCopy: '© 2026 SiteLink · የኢትዮጵያ ቀጥተኛ የቢቱመን ገበያ'
+            }
+        };
+
+        const marketListings = [
+            {
+                id: 'SL-S04',
+                type: 'Available',
+                typeAm: 'ያለ',
+                grade: '60/70',
+                packaging: 'Steel Drums',
+                packagingAm: 'በርሜል',
+                tonnage: '300 MT',
+                status: 'COA & License Verified',
+                ctaEn: 'Inquire via SiteLink',
+                ctaAm: 'በSiteLink ይጠይቁ'
+            },
+            {
+                id: 'SL-D09',
+                type: 'Wanted',
+                typeAm: 'የሚፈለግ',
+                grade: '80/100',
+                packaging: 'Steel Drums',
+                packagingAm: 'በርሜል',
+                tonnage: '200 MT',
+                status: 'RC-1 Buyer Vetted',
+                ctaEn: 'Submit Quote',
+                ctaAm: 'ዋጋ ያቅርቡ'
+            },
+            {
+                id: 'SL-S07',
+                type: 'Available',
+                typeAm: 'ያለ',
+                grade: '80/100',
+                packaging: 'Steel Drums',
+                packagingAm: 'በርሜል',
+                tonnage: '450 MT',
+                status: 'Import-to-Order Verified',
+                ctaEn: 'Inquire via SiteLink',
+                ctaAm: 'በSiteLink ይጠይቁ'
+            },
+            {
+                id: 'SL-D12',
+                type: 'Wanted',
+                typeAm: 'የሚፈለግ',
+                grade: '60/70',
+                packaging: 'Steel Drums',
+                packagingAm: 'በርሜል',
+                tonnage: '150 MT',
+                status: 'GC-1 Buyer Vetted',
+                ctaEn: 'Submit Quote',
+                ctaAm: 'ዋጋ ያቅርቡ'
+            }
+        ];
+
+        function renderBoard() {
+            const grid = document.getElementById('boardGrid');
+            const filtered = marketListings.filter(item => {
+                if (activeFilter === 'all') return true;
+                if (activeFilter === 'RFQ') return item.type === 'Wanted';
+                return item.type === activeFilter || item.grade === activeFilter;
+            });
+
+            grid.innerHTML = filtered.map(item => {
+                const isAvailable = item.type === 'Available';
+                const badgeClass = isAvailable ? 'badge-supply' : 'badge-rfq';
+                const typeLabel = currentLang === 'en' ? item.type : item.typeAm;
+                const packagingLabel = currentLang === 'en' ? item.packaging : item.packagingAm;
+                const ctaLabel = currentLang === 'en' ? item.ctaEn : item.ctaAm;
+
+                return `
+                    <div class="deal-card">
+                        <div>
+                            <div class="card-top">
+                                <div class="card-badges">
+                                    <span class="listing-id">${item.id}</span>
+                                    <span class="type-badge ${badgeClass}">${typeLabel}</span>
+                                </div>
+                                <span class="verified-tag">
+                                    <span class="verified-check">✓</span> ${item.status}
+                                </span>
+                            </div>
+                            <div class="card-main">
+                                <div class="grade-title">Grade ${item.grade}</div>
+                                <div class="tonnage-text">${item.tonnage}</div>
+                            </div>
+                            <div class="card-meta">
+                                <span>• ${packagingLabel}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="card-cta" onclick="inquireListing('${item.id}', '${item.grade}')">
+                            ${ctaLabel} →
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            renderBoard();
+        }
+
+        function inquireListing(id, grade) {
+            document.getElementById('refIdText').textContent = `${id} (Grade ${grade})`;
+            document.getElementById('refBanner').classList.add('visible');
+            document.getElementById('intake').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearRef() {
+            document.getElementById('refBanner').classList.remove('visible');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'am' : 'en';
+            document.getElementById('langBtn').textContent = currentLang === 'en' ? 'አማርኛ' : 'English';
+            const dict = translations[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            renderBoard();
+        }
+
+        renderBoard();
+    </script>
+</body>
+</html>
